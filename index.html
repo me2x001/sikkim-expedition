@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sikkim Expedition</title>
+    <style>
+        :root {
+            --primary: #2d5a27; /* Mountain Green */
+            --accent: #4a90e2;  /* Sky Blue */
+            --bg: #f4f7f6;
+            --text: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Mountain Background with low opacity */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1589133090632-44026330928e?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15; /* Low opacity as requested */
+            z-index: -1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 380px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h2 { 
+            margin: 0 0 5px 0; 
+            color: var(--primary); 
+            text-align: center; 
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+        }
+        
+        p { 
+            text-align: center; 
+            font-size: 0.85rem; 
+            color: #666; 
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            font-size: 0.85rem; 
+            color: var(--primary);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px; /* Prevents iOS zoom */
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        select:focus, input:focus { 
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.2);
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button:active { transform: scale(0.97); background-color: #1e3d1a; }
+        button:disabled { background-color: #999; }
+
+        #status {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            min-height: 20px;
+            font-size: 0.9rem;
+        }
+
+        .success { color: #27ae60; }
+        .error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🏔️ Sikkim Expedition</h2>
+    <p>Expense Logger</p>
+
+    <form id="expenseForm">
+        <div class="form-group">
+            <label>Paid By</label>
+            <select id="name" required>
+                <option value="">Select Name</option>
+                <option value="Adithya">Adithya</option>
+                <option value="Akhil">Akhil</option>
+                <option value="Naresh">Naresh</option>
+                <option value="Omer">Omer</option>
+                <option value="Vinay">Vinay</option>
+                <option value="Vamshi">Vamshi</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="amount" placeholder="0.00" inputmode="decimal" required>
+        </div>
+
+        <div class="form-group">
+            <label>Paid For</label>
+            <input type="text" id="reason" placeholder="e.g. Dinner at Pelling" required>
+        </div>
+
+        <button type="submit" id="submitBtn">Save Expense</button>
+    </form>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    // --- CONFIGURE YOUR SUPABASE HERE ---
+    const SUPABASE_URL = "https://ajcxslfdhscohdsetway.supabase.co"; 
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqY3hzbGZkaHNjb2hkc2V0d2F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc5ODgyMjIsImV4cCI6MjA4MzU2NDIyMn0.pwfR2ZJPsWXp5P5h58ytF4QDgXl135R8YjLRChN5KHw";
+    // ------------------------------------
+
+    const form = document.getElementById('expenseForm');
+    const status = document.getElementById('status');
+    const btn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const payload = {
+            name: document.getElementById('name').value,
+            amount: parseFloat(document.getElementById('amount').value),
+            reason: document.getElementById('reason').value
+        };
+
+        // UI State: Loading
+        btn.disabled = true;
+        status.innerHTML = 'Sending to cloud...';
+
+        try {
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/expenses`, {
+                method: 'POST',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Network error');
+
+            // UI State: Success
+            status.innerHTML = '<span class="success">Saved ✓</span>';
+            form.reset();
+            
+            setTimeout(() => { status.innerHTML = ''; }, 3000);
+
+        } catch (error) {
+            status.innerHTML = '<span class="error">Failed! Try again.</span>';
+            console.error(error);
+        } finally {
+            btn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
