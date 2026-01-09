@@ -24,25 +24,10 @@
             overflow-x: hidden;
         }
 
-        /* Mountain Background with low opacity */
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: url('https://images.unsplash.com/photo-1589133090632-44026330928e?q=80&w=1000&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            opacity: 0.15; /* Low opacity as requested */
-            z-index: -1;
-        }
-
         .card {
             background: rgba(255, 255, 255, 0.95);
-            padding: 30px;
-            border-radius: 20px;
+            padding: 20px;
+            border-radius: 16px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             width: 90%;
             max-width: 380px;
@@ -62,11 +47,11 @@
             text-align: center; 
             font-size: 0.85rem; 
             color: #666; 
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             font-weight: 500;
         }
 
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
         
         label { 
             display: block; 
@@ -103,7 +88,7 @@
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
-            margin-top: 10px;
+            margin-top: 5px;
             box-shadow: 0 4px 12px rgba(45, 90, 39, 0.2);
             transition: transform 0.1s, background 0.2s;
         }
@@ -113,7 +98,7 @@
 
         #status {
             text-align: center;
-            margin-top: 15px;
+            margin-top: 10px;
             font-weight: 600;
             min-height: 20px;
             font-size: 0.9rem;
@@ -126,7 +111,7 @@
 <body>
 
 <div class="card">
-    <h2>🏔️ Sikkim Expedition</h2>
+    <h2>🏔️ Sikkim Expedition 🏔️</h2>
     <p>Expense Logger</p>
 
     <form id="expenseForm">
@@ -153,6 +138,11 @@
             <input type="text" id="reason" placeholder="e.g. Dinner at Pelling" required>
         </div>
 
+        <div class="form-group">
+            <label>Location (Optional)</label>
+            <input type="text" id="location" placeholder="e.g. Pelling">
+        </div>
+
         <button type="submit" id="submitBtn">Save Expense</button>
     </form>
 
@@ -175,7 +165,8 @@
         const payload = {
             name: document.getElementById('name').value,
             amount: parseFloat(document.getElementById('amount').value),
-            reason: document.getElementById('reason').value
+            reason: document.getElementById('reason').value,
+            location: document.getElementById('location').value
         };
 
         // UI State: Loading
